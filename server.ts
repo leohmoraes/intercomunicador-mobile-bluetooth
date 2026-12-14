@@ -95,7 +95,7 @@ async function startServer() {
               }
             }
           }
-        } else if (msg.type === 'signal' || msg.type === 'voice-data' || msg.type === 'voice-start' || msg.type === 'voice-stop' || msg.type === 'ping' || msg.type === 'pong') {
+        } else if (msg.type === 'signal' || msg.type === 'webrtc-signal' || msg.type === 'voice-data' || msg.type === 'voice-start' || msg.type === 'voice-stop' || msg.type === 'ping' || msg.type === 'pong') {
           const senderId = msg.senderId || wsToPeerId.get(ws);
           if (!senderId) return;
           const sender = clients.get(senderId);
