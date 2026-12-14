@@ -216,11 +216,15 @@ class P2PManager {
     const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
     this.peerConnections.set(peerId, pc);
 
-    // Attach local microphone audio track if already captured
+    // Attach local microphone audio track if already captured.
+    // Use a muted clone: the peer only hears us between transmitStart/transmitStop,
+    // and muting it does not silence the local mic (VOX meter / recorder).
     const stream = audioEngine.getMicStream();
     if (stream) {
       stream.getAudioTracks().forEach((track) => {
-        pc.addTrack(track, stream);
+        const pttTrack = track.clone();
+        pttTrack.enabled = false;
+        pc.addTrack(pttTrack, stream);
       });
     }
 
@@ -264,6 +268,7 @@ class P2PManager {
   private cleanupPeer(peerId: string) {
     const pc = this.peerConnections.get(peerId);
     if (pc) {
+      pc.getSenders().forEach((sender) => sender.track?.stop());
       pc.close();
       this.peerConnections.delete(peerId);
     }
